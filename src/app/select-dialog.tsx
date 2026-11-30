@@ -63,7 +63,7 @@ function SelectDialogContent() {
             </button>
             <button
               className="bg-gray-50 text-blue-500 px-4 py-3 w-full block text-center"
-              onClick={() => (location.href = "https://lin.ee/h2BUTwy")}
+              onClick={() => (location.href = "https://lin.ee/u2sxjON")}
             >
               お問合せ（LINE公式アカウント）
             </button>
