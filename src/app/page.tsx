@@ -130,7 +130,7 @@ export default function Home() {
                 <dt className="text-sm font-medium text-gray-500 dark:text-gray-400">お問合せ</dt>
                 <dd className="mt-1">
                   <a
-                    href="https://lin.ee/h2BUTwy"
+                    href="https://lin.ee/u2sxjON"
                     target="_blank"
                     className="text-blue-500 underline dark:text-[#9eb4d8]"
                   >

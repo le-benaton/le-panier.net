@@ -21,7 +21,7 @@ type ServiceItem = {
 };
 
 const INSTAGRAM_URL = "https://www.instagram.com/le_panier_benaton/";
-const LINE_URL = "https://lin.ee/h2BUTwy";
+const LINE_URL = "https://lin.ee/u2sxjON";
 const BENATON_URL = "https://benaton.net/";
 const WINECODE_URL = "https://winecode.app/panier";
 
