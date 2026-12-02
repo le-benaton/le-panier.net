@@ -19,9 +19,46 @@ const galleryImages = fs.existsSync(galleryDir)
       .map((file) => `/images/gallery/${file}`)
   : [];
 
+const restaurant = {
+  "@context": "https://schema.org",
+  "@type": "Restaurant",
+  "@id": "https://le-panier.net/#restaurant",
+  name: "le panier （ル パニエ）",
+  url: "https://le-panier.net/",
+  image: "https://le-panier.net/images/mv.jpg",
+  address: {
+    "@type": "PostalAddress",
+    addressCountry: "JP",
+    addressRegion: "兵庫県",
+    addressLocality: "西宮市",
+    streetAddress: "千歳町6番16号",
+  },
+  openingHoursSpecification: [
+    {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Monday", "Tuesday", "Thursday", "Sunday"],
+      opens: "11:00",
+      closes: "21:00",
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Friday", "Saturday"],
+      opens: "11:00",
+      closes: "00:00",
+    },
+  ],
+  acceptsReservations: RESERVATION_URL,
+  hasMenu: "https://le-panier.net/#weekly-menu",
+  sameAs: "https://www.instagram.com/le_panier_benaton/",
+};
+
 export default function Home() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(restaurant).replace(/</g, "\\u003c") }}
+      />
       <SelectDialog />
       <Header isTopPage />
       <main>
@@ -60,12 +97,14 @@ export default function Home() {
             <dl className="space-y-4">
               <div>
                 <dt className="text-sm font-medium text-gray-500 dark:text-gray-400">店舗名</dt>
-                <dd className="mt-1">le panier （ル パニエ）</dd>
+                <dd className="mt-1">{restaurant.name}</dd>
               </div>
               <div>
                 <dt className="text-sm font-medium text-gray-500 dark:text-gray-400">住所</dt>
                 <dd className="mt-1">
-                  兵庫県西宮市千歳町6番16号（
+                  {restaurant.address.addressRegion}
+                  {restaurant.address.addressLocality}
+                  {restaurant.address.streetAddress}（
                   <a
                     href="https://maps.app.goo.gl/qibejWXogWvvwiks8"
                     target="_blank"
@@ -108,7 +147,7 @@ export default function Home() {
                 <dt className="text-sm font-medium text-gray-500 dark:text-gray-400">Instagram</dt>
                 <dd className="mt-1">
                   <a
-                    href="https://www.instagram.com/le_panier_benaton/"
+                    href={restaurant.sameAs}
                     target="_blank"
                     className="text-blue-500 underline dark:text-[#9eb4d8]"
                   >

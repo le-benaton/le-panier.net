@@ -91,6 +91,7 @@ export default async function WeeklyMenu() {
 
   return (
     <section
+      id="weekly-menu"
       data-menu-week={dates.weekStart}
       data-menu-signature={menuSignature(dishes)}
       className="border-y border-black/[0.08] dark:border-white/[0.07] bg-[#f3ede3] dark:bg-[#1a1814] text-[#111] dark:text-[#f1efe9] px-6 pt-14 pb-16 md:px-10 md:pt-[104px] md:pb-28"
