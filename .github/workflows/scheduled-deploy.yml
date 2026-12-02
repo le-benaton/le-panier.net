@@ -19,6 +19,11 @@ jobs:
   build_and_deploy:
     runs-on: ubuntu-latest
     steps:
+      - name: Check branch for manual production deployment
+        if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::本番配信は main から実行してください。Actions の Run workflow で main を選んでください。"
+          exit 1
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:

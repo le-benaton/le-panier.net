@@ -82,8 +82,15 @@ export function nextPublication(candidate, published) {
     throw new Error("公開中の献立より古い対象週です。");
   const previous = published.week === candidate.week ? published.previous : published.signature;
   if (candidate.signature === previous) {
+    const baseline =
+      published.week === candidate.week
+        ? "今週の初回公開前の献立"
+        : published.week
+          ? `前回公開した献立（対象週 ${published.week}）`
+          : "導入前の本番献立（対象週を確認できません）";
     throw new Error(
-      `対象週 ${candidate.week} の献立が前週の公開内容と同じです。デプロイを中止します。`,
+      `対象週 ${candidate.week} の献立は${baseline}と同じです。デプロイを中止し、公開中の版を維持します。\n` +
+        "メニュー更新後は月曜の次の定期実行で再取得します。最終回の後は、配信担当者が Actions → Scheduled deploy to Cloudflare → Run workflow で main を選び、新しく実行してください。",
     );
   }
   return { ...candidate, previous };

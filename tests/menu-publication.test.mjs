@@ -55,3 +55,21 @@ test("比較用の週・署名の欠損、空のメニューや認識できな�
   assert.throws(() => initialPublication("<section><h2>週替わり・日替わりセット</h2></section>"));
   assert.throws(() => initialPublication('<section data-menu-week="2026-12-07"></section>'));
 });
+
+test("2週以上空いた時は実際の比較先の週と最終回後の復旧手順を伝える", () => {
+  assert.throws(
+    () => nextPublication({ ...next, week: "2026-12-14" }, last),
+    (error) =>
+      error.message.includes("前回公開した献立（対象週 2026-11-30）") &&
+      error.message.includes("Run workflow で main"),
+  );
+  const current = nextPublication({ ...next, signature: menuSignature([pasta, fish]) }, last);
+  assert.throws(() => nextPublication(next, current), /今週の初回公開前の献立/);
+});
+
+test("初回切り替えで対象週不明の旧サイトと一致した場合は週を断定せずに停止する", () => {
+  assert.throws(
+    () => nextPublication(next, { ...last, week: null }),
+    /導入前の本番献立（対象週を確認できません）/,
+  );
+});
