@@ -23,9 +23,11 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci && npm run build
+      - run: npm ci && npm test && npm run build
         env:
           MENU_API_URL: ${{ secrets.MENU_API_URL }}
+      - name: Check weekly menu against production
+        run: npm run check:menu
       - uses: actions/upload-artifact@v4
         with:
           name: panier-static
