@@ -45,6 +45,22 @@ function SubTitle({ en, jp }: { en: string; jp: string }) {
   );
 }
 
+function MenuDateText({ text }: { text: string }) {
+  // 年月日・曜日と直後の区切りを一緒に折り返す。備考の自由文は通常通り表示する。
+  const parts = text.split(
+    /((?:\d{4}年)?(?:\d{1,2}月)?\d{1,2}日(?:（[月火水木金土日]）)?[・〜]?)/u,
+  );
+  return parts.map((part, index) =>
+    index % 2 === 1 ? (
+      <span key={index} className="inline-block whitespace-nowrap">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+}
+
 function NamedDish({ name, price }: { name: string; price: string }) {
   return (
     <div className="flex items-baseline gap-3 pt-2.5 md:pt-3.5 flex-wrap">
@@ -79,7 +95,10 @@ export default async function WeeklyMenu() {
             {weeklyPasta && (
               <div>
                 <SubTitle en="Pasta of the Week" jp="週替わりパスタセット" />
-                <p className="text-sm">提供期間　{dates.pastaPeriod(weeklyPasta.tastingNote)}</p>
+                <p className="text-sm leading-relaxed">
+                  <span className="mr-2 inline-block">提供期間</span>{" "}
+                  <MenuDateText text={dates.pastaPeriod(weeklyPasta.tastingNote)} />
+                </p>
                 <NamedDish name={dates.dishName(weeklyPasta.name)} price={weeklyPasta.price.sell} />
               </div>
             )}
@@ -102,15 +121,18 @@ export default async function WeeklyMenu() {
                 )}
               </div>
 
-              <ul className="grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] list-none p-0 m-0 border-t border-black/[0.14] dark:border-white/[0.14]">
+              <ul className="list-none p-0 m-0 border-t border-black/[0.14] dark:border-white/[0.14]">
                 {dailyItems.map((entry) => (
-                  <li key={entry.threadId} className="contents">
-                    <div className="flex items-center justify-center px-3 md:px-4 py-3 md:py-3.5 border-r border-b border-black/[0.14] dark:border-white/[0.14] font-serif text-sm md:text-base">
-                      {dates.dailyDays(entry.tastingNote)}
-                    </div>
-                    <div className="flex items-center pl-[14px] md:pl-5 py-3 md:py-3.5 border-b border-black/[0.14] dark:border-white/[0.14] text-sm leading-[1.6]">
-                      {dates.dishName(entry.name)}
-                    </div>
+                  <li
+                    key={entry.threadId}
+                    className="border-b border-black/[0.14] dark:border-white/[0.14] py-3 md:py-4"
+                  >
+                    {entry.tastingNote && (
+                      <div className="mb-1 text-sm leading-relaxed whitespace-pre-line text-[#606060] dark:text-[#aaa]">
+                        <MenuDateText text={dates.dailyDays(entry.tastingNote) ?? ""} />
+                      </div>
+                    )}
+                    <div className="text-base leading-relaxed">{dates.dishName(entry.name)}</div>
                   </li>
                 ))}
               </ul>
@@ -127,7 +149,7 @@ export default async function WeeklyMenu() {
             <SubTitle en="Morning Hours" jp={morning.name} />
             {morningDays && (
               <div className="text-base md:text-lg leading-[1.7] tracking-[0.2px] whitespace-pre-line">
-                {morningDays}
+                <MenuDateText text={morningDays} />
               </div>
             )}
             <p className="mt-7 md:mt-11 text-xs text-[#6b6b6b] dark:text-[#8a8a8a] text-center">
