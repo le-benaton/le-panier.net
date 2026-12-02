@@ -1,45 +1,45 @@
-// 店から提供された献立。APIの品名・曜日が変わった場合は新しい案内をそのまま使う。
-const pastaNames = ["明太クリームパスタ", "明太子クリームパスタ"];
-const dailyPlan = [
-  {
-    days: "月、火",
-    names: ["野菜たっぷりアクアパッツァ", "野菜沢山アクアパッツァ"],
-    label: "11月30日（月）・12月1日（火）",
-    dish: "野菜沢山アクアパッツァ",
-  },
-  {
-    days: "木、金",
-    names: ["コック・オ・ヴァン風"],
-    label: "12月3日（木）・4日（金）",
-    dish: "コック・オ・ヴァン風",
-  },
-  {
-    days: "土、日",
-    names: ["タンドリーチキン バターライス付き"],
-    label: "12月5日（土）・6日（日）",
-    dish: "タンドリーチキン バターライス付き",
-  },
-];
+const weekdays = ["月", "火", "水", "木", "金", "土", "日"];
+const tokyoDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Tokyo" });
+
+function formatDay(day: Date, previous?: Date) {
+  const year = day.getUTCFullYear();
+  const month = day.getUTCMonth();
+  const showYear = year !== previous?.getUTCFullYear();
+  const showMonth = showYear || month !== previous?.getUTCMonth();
+  const weekday = weekdays[(day.getUTCDay() + 6) % 7];
+  return `${showYear ? year + "年" : ""}${showMonth ? month + 1 + "月" : ""}${day.getUTCDate()}日（${weekday}）`;
+}
 
 export function menuDates(date: Date) {
-  const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Tokyo" }).format(date);
-  const isMenuWeek = today >= "2026-11-30" && today <= "2026-12-06";
+  const today = tokyoDate.format(date);
+  // 東京の暦日をUTCの0時で表し、ビルド環境のタイムゾーンに依存せず日付を加減する。
+  const monday = new Date(today + "T00:00:00Z");
+  monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
+  const week = weekdays.map((_, offset) => {
+    const day = new Date(monday);
+    day.setUTCDate(day.getUTCDate() + offset);
+    return day;
+  });
 
   return {
-    pasta(name: string, note: string | null) {
-      const period = note?.match(/^提供期間[：:][ \t　]*(.+)$/m)?.[1]?.trim();
-      if (period) return { name, period };
-      if (isMenuWeek && pastaNames.includes(name)) {
-        return { name: "明太子クリームパスタ", period: "2026年11月30日（月）〜12月6日（日）" };
-      }
-      return { name, period: null };
+    pastaPeriod(note: string | null) {
+      const explicit = note?.match(/^提供期間[：:][ \t　]*(.+)$/m)?.[1]?.trim();
+      return explicit || `${formatDay(week[0])}〜${formatDay(week[6], week[0])}`;
     },
-    daily(name: string, days: string | null) {
-      const dish = name.trim().replace(/\s+/g, " ");
-      const entry =
-        isMenuWeek &&
-        dailyPlan.find((item) => item.days === days?.trim() && item.names.includes(dish));
-      return entry ? { name: entry.dish, days: `2026年${entry.label}` } : { name, days };
+    dailyDays(note: string | null) {
+      if (!note?.trim()) return note;
+      const tokens = note.trim().split(/[、,，・/／\s]+/);
+      const days = tokens.map((token) => week[weekdays.indexOf(token.replace(/曜(?:日)?$/, ""))]);
+      if (days.some((day) => !day)) return note;
+      return days.map((day, index) => formatDay(day, days[index - 1])).join("・");
+    },
+    // この週について店から受け取った品名の訂正。提供期間はすべての料理に同じ週計算を使う。
+    dishName(name: string) {
+      if (today >= "2026-11-30" && today <= "2026-12-06") {
+        if (name === "明太クリームパスタ") return "明太子クリームパスタ";
+        if (name === "野菜たっぷりアクアパッツァ") return "野菜沢山アクアパッツァ";
+      }
+      return name;
     },
     morning(note: string | null) {
       if (note?.replace(/\s+/g, "") === "12月3日10日17日24日29日") {

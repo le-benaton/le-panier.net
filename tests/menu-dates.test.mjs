@@ -4,33 +4,30 @@ import { menuDates } from "../src/lib/menu-dates.ts";
 
 const at = (instant) => menuDates(new Date(instant));
 
-test("店が確認した週だけ、日本時間でパスタと日替わりの提供日を表示する", () => {
-  for (const instant of ["2026-11-29T15:00:00Z", "2026-12-06T14:59:59Z"]) {
-    const menu = at(instant);
-    assert.deepEqual(menu.pasta("明太クリームパスタ", null), {
-      name: "明太子クリームパスタ",
-      period: "2026年11月30日（月）〜12月6日（日）",
-    });
-    assert.equal(
-      menu.daily("タンドリーチキン\u00a0バターライス付き", "土、日").days,
-      "2026年12月5日（土）・6日（日）",
-    );
-  }
-  for (const instant of ["2026-11-29T14:59:59Z", "2026-12-06T15:00:00Z"]) {
-    assert.equal(at(instant).pasta("明太クリームパスタ", null).period, null);
-    assert.equal(at(instant).daily("野菜たっぷりアクアパッツァ", "月、火").days, "月、火");
-  }
+test("日本時間の月曜0時に全ての週替わり・日替わりが翌週に切り替わる", () => {
+  const sunday = at("2026-12-06T14:59:59Z");
+  const monday = at("2026-12-06T15:00:00Z");
+  assert.equal(sunday.pastaPeriod(null), "2026年11月30日（月）〜12月6日（日）");
+  assert.equal(monday.pastaPeriod(null), "2026年12月7日（月）〜13日（日）");
+  assert.equal(sunday.dailyDays("月、火"), "2026年11月30日（月）・12月1日（火）");
+  assert.equal(monday.dailyDays("木曜日・金曜"), "2026年12月10日（木）・11日（金）");
+  assert.equal(monday.dailyDays("日"), "2026年12月13日（日）");
+  assert.equal(monday.dishName("次の週の料理"), "次の週の料理");
 });
 
-test("新しい品名・備考・曜日は店の入力を優先する", () => {
+test("年越しとうるう日のある週を計算する", () => {
+  const newYear = at("2027-01-01T03:00:00Z");
+  assert.equal(newYear.pastaPeriod(null), "2026年12月28日（月）〜2027年1月3日（日）");
+  assert.equal(newYear.dailyDays("木、金"), "2026年12月31日（木）・2027年1月1日（金）");
+  assert.equal(at("2028-02-29T03:00:00Z").dailyDays("火/水"), "2028年2月29日（火）・3月1日（水）");
+});
+
+test("店舗指定の期間・日付・臨時案内を保持する", () => {
   const menu = at("2026-12-02T00:00:00Z");
-  assert.equal(menu.pasta("新しいパスタ", null).period, null);
-  assert.equal(
-    menu.pasta("明太クリームパスタ", "提供期間：2026年12月8日まで").period,
-    "2026年12月8日まで",
-  );
-  assert.deepEqual(menu.daily("新しい料理", "月、火"), { name: "新しい料理", days: "月、火" });
-  assert.equal(menu.daily("コック・オ・ヴァン風", "金").days, "金");
+  assert.equal(menu.pastaPeriod("提供期間：2026年12月8日まで"), "2026年12月8日まで");
+  for (const note of [null, "", "2026年12月12日", "月、火（祝日を除く）"]) {
+    assert.equal(menu.dailyDays(note), note);
+  }
 });
 
 test("確認済みの12月の営業日に年を付け、期限後は古い日程だけを非表示にする", () => {

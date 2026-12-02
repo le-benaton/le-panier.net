@@ -67,11 +67,6 @@ export default async function WeeklyMenu() {
     .sort((a, b) => (a.year ?? Infinity) - (b.year ?? Infinity));
   const dailyPrice = dailyItems[0]?.price.sell;
   const dates = menuDates(new Date());
-  const pasta = weeklyPasta && dates.pasta(weeklyPasta.name, weeklyPasta.tastingNote);
-  const dailyMenu = dailyItems.map((item) => ({
-    ...dates.daily(item.name, item.tastingNote),
-    threadId: item.threadId,
-  }));
   const morningDays = dates.morning(morning?.tastingNote ?? null);
 
   return (
@@ -81,11 +76,11 @@ export default async function WeeklyMenu() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-[72px] mt-3 md:mt-8 items-start">
           <div className="flex flex-col gap-9 md:gap-14">
-            {weeklyPasta && pasta && (
+            {weeklyPasta && (
               <div>
                 <SubTitle en="Pasta of the Week" jp="週替わりパスタセット" />
-                {pasta.period && <p className="text-sm">提供期間　{pasta.period}</p>}
-                <NamedDish name={pasta.name} price={weeklyPasta.price.sell} />
+                <p className="text-sm">提供期間　{dates.pastaPeriod(weeklyPasta.tastingNote)}</p>
+                <NamedDish name={dates.dishName(weeklyPasta.name)} price={weeklyPasta.price.sell} />
               </div>
             )}
             {stewSet && (
@@ -108,13 +103,13 @@ export default async function WeeklyMenu() {
               </div>
 
               <ul className="grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] list-none p-0 m-0 border-t border-black/[0.14] dark:border-white/[0.14]">
-                {dailyMenu.map((entry) => (
+                {dailyItems.map((entry) => (
                   <li key={entry.threadId} className="contents">
                     <div className="flex items-center justify-center px-3 md:px-4 py-3 md:py-3.5 border-r border-b border-black/[0.14] dark:border-white/[0.14] font-serif text-sm md:text-base">
-                      {entry.days}
+                      {dates.dailyDays(entry.tastingNote)}
                     </div>
                     <div className="flex items-center pl-[14px] md:pl-5 py-3 md:py-3.5 border-b border-black/[0.14] dark:border-white/[0.14] text-sm leading-[1.6]">
-                      {entry.name}
+                      {dates.dishName(entry.name)}
                     </div>
                   </li>
                 ))}
