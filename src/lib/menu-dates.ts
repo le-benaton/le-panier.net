@@ -1,3 +1,5 @@
+import { explicitPastaPeriod } from "./menu-signature.ts";
+
 const weekdays = ["月", "火", "水", "木", "金", "土", "日"];
 const tokyoDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Tokyo" });
 
@@ -22,8 +24,9 @@ export function menuDates(date: Date) {
   });
 
   return {
+    weekStart: monday.toISOString().slice(0, 10),
     pastaPeriod(note: string | null) {
-      const explicit = note?.match(/^提供期間[：:][ \t　]*(.+)$/m)?.[1]?.trim();
+      const explicit = explicitPastaPeriod(note);
       return explicit || `${formatDay(week[0])}〜${formatDay(week[6], week[0])}`;
     },
     dailyDays(note: string | null) {

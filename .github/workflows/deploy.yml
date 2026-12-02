@@ -23,6 +23,8 @@ jobs:
       - run: npm ci && npm run build
         env:
           MENU_API_URL: ${{ secrets.MENU_API_URL }}
+      - name: Check weekly menu against production
+        run: npm run check:menu
       - uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

@@ -1,4 +1,5 @@
 import SectionHeading from "@/app/section-heading";
+import { menuSignature } from "@/lib/menu-signature";
 import { menuDates } from "@/lib/menu-dates";
 import { formatYen } from "@/lib/format";
 
@@ -83,10 +84,17 @@ export default async function WeeklyMenu() {
     .sort((a, b) => (a.year ?? Infinity) - (b.year ?? Infinity));
   const dailyPrice = dailyItems[0]?.price.sell;
   const dates = menuDates(new Date());
+  const dishes = [weeklyPasta, stewSet, ...dailyItems].filter(
+    (item): item is MenuItem => item !== undefined,
+  );
   const morningDays = dates.morning(morning?.tastingNote ?? null);
 
   return (
-    <section className="border-y border-black/[0.08] dark:border-white/[0.07] bg-[#f3ede3] dark:bg-[#1a1814] text-[#111] dark:text-[#f1efe9] px-6 pt-14 pb-16 md:px-10 md:pt-[104px] md:pb-28">
+    <section
+      data-menu-week={dates.weekStart}
+      data-menu-signature={menuSignature(dishes)}
+      className="border-y border-black/[0.08] dark:border-white/[0.07] bg-[#f3ede3] dark:bg-[#1a1814] text-[#111] dark:text-[#f1efe9] px-6 pt-14 pb-16 md:px-10 md:pt-[104px] md:pb-28"
+    >
       <div className="max-w-[920px] mx-auto">
         <SectionHeading en="Weekly & Daily Menu" jp="週替わり・日替わりセット" />
 
