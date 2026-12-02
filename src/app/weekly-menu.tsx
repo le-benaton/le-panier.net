@@ -1,4 +1,5 @@
 import SectionHeading from "@/app/section-heading";
+import { menuDates } from "@/lib/menu-dates";
 import { formatYen } from "@/lib/format";
 
 type MenuItem = {
@@ -65,6 +66,13 @@ export default async function WeeklyMenu() {
     .filter((i) => i.type === "RED")
     .sort((a, b) => (a.year ?? Infinity) - (b.year ?? Infinity));
   const dailyPrice = dailyItems[0]?.price.sell;
+  const dates = menuDates(new Date());
+  const pasta = weeklyPasta && dates.pasta(weeklyPasta.name, weeklyPasta.tastingNote);
+  const dailyMenu = dailyItems.map((item) => ({
+    ...dates.daily(item.name, item.tastingNote),
+    threadId: item.threadId,
+  }));
+  const morningDays = dates.morning(morning?.tastingNote ?? null);
 
   return (
     <section className="border-y border-black/[0.08] dark:border-white/[0.07] bg-[#f3ede3] dark:bg-[#1a1814] text-[#111] dark:text-[#f1efe9] px-6 pt-14 pb-16 md:px-10 md:pt-[104px] md:pb-28">
@@ -73,10 +81,11 @@ export default async function WeeklyMenu() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-[72px] mt-3 md:mt-8 items-start">
           <div className="flex flex-col gap-9 md:gap-14">
-            {weeklyPasta && (
+            {weeklyPasta && pasta && (
               <div>
                 <SubTitle en="Pasta of the Week" jp="週替わりパスタセット" />
-                <NamedDish name={weeklyPasta.name} price={weeklyPasta.price.sell} />
+                {pasta.period && <p className="text-sm">提供期間　{pasta.period}</p>}
+                <NamedDish name={pasta.name} price={weeklyPasta.price.sell} />
               </div>
             )}
             {stewSet && (
@@ -98,11 +107,11 @@ export default async function WeeklyMenu() {
                 )}
               </div>
 
-              <ul className="grid grid-cols-[auto_1fr] list-none p-0 m-0 border-t border-black/[0.14] dark:border-white/[0.14]">
-                {dailyItems.map((entry) => (
+              <ul className="grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] list-none p-0 m-0 border-t border-black/[0.14] dark:border-white/[0.14]">
+                {dailyMenu.map((entry) => (
                   <li key={entry.threadId} className="contents">
-                    <div className="flex items-center justify-center px-3 md:px-4 py-3 md:py-3.5 border-r border-b border-black/[0.14] dark:border-white/[0.14] font-serif text-sm md:text-base whitespace-nowrap">
-                      {entry.tastingNote}
+                    <div className="flex items-center justify-center px-3 md:px-4 py-3 md:py-3.5 border-r border-b border-black/[0.14] dark:border-white/[0.14] font-serif text-sm md:text-base">
+                      {entry.days}
                     </div>
                     <div className="flex items-center pl-[14px] md:pl-5 py-3 md:py-3.5 border-b border-black/[0.14] dark:border-white/[0.14] text-sm leading-[1.6]">
                       {entry.name}
@@ -118,12 +127,12 @@ export default async function WeeklyMenu() {
           メニューは仕入れにより変更の場合があります
         </p>
 
-        {morning && (
+        {morning && morningDays !== undefined && (
           <div className="mt-9 md:mt-14 pt-9 md:pt-14 border-t border-black/[0.14] dark:border-white/[0.14]">
             <SubTitle en="Morning Hours" jp={morning.name} />
-            {morning.tastingNote && (
+            {morningDays && (
               <div className="text-base md:text-lg leading-[1.7] tracking-[0.2px] whitespace-pre-line">
-                {morning.tastingNote}
+                {morningDays}
               </div>
             )}
             <p className="mt-7 md:mt-11 text-xs text-[#6b6b6b] dark:text-[#8a8a8a] text-center">
