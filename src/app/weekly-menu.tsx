@@ -161,6 +161,9 @@ export default async function WeeklyMenu() {
                 <MenuDateText text={morningDays} />
               </div>
             )}
+            <div className="mt-2 text-base md:text-lg leading-[1.7] tracking-[0.2px]">
+              8:00〜11:00
+            </div>
             <p className="mt-7 md:mt-11 text-xs text-[#6b6b6b] dark:text-[#8a8a8a] text-center">
               営業日は変更になる場合があります
             </p>

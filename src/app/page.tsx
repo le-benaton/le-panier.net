@@ -83,7 +83,7 @@ export default function Home() {
 
         <InstagramCta />
 
-        <div className="grid md:grid-cols-2">
+        <div id="access" className="grid md:grid-cols-2">
           <div className="h-72 md:h-auto md:min-h-96">
             <iframe
               src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3278.5688371055335!2d135.3279881127118!3d34.74126097279224!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x6000f3a2c059a473%3A0x9e92f9a9e8539a22!2zbGUgcGFuaWVyICjjg6sg44OR44OL44KoKSDlpJnlt53lupc!5e0!3m2!1sja!2sjp!4v1772196418618!5m2!1sja!2sjp"
@@ -118,11 +118,21 @@ export default function Home() {
                 </dd>
               </div>
               <div>
+                <dt className="text-sm font-medium text-gray-500 dark:text-gray-400">電話番号</dt>
+                <dd className="mt-1">
+                  <a href="tel:0798-37-2656" className="underline text-blue-500 dark:text-[#9eb4d8]">
+                    0798-37-2656
+                  </a>
+                </dd>
+              </div>
+              <div>
                 <dt className="text-sm font-medium text-gray-500 dark:text-gray-400">営業時間</dt>
                 <dd className="mt-1">
                   11時〜21時
                   <br />
                   金・土のみ11時〜24時
+                  <br />
+                  モーニング 8:00〜11:00（不定期）
                 </dd>
               </div>
               <div>
