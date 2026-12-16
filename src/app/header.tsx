@@ -24,6 +24,11 @@ export default function Header({ isTopPage = false }: HeaderProps) {
         <div className="flex items-center justify-between">
           {isTopPage ? <h1>{logoLink}</h1> : logoLink}
         </div>
+        <div className="flex items-center gap-4 mr-36 sm:mr-40">
+          <a href="/#access" className="text-sm font-medium hover:opacity-80 dark:text-white">
+            営業時間・アクセス
+          </a>
+        </div>
         <a
           href={RESERVATION_URL}
           className="fixed top-0 right-2 z-[5] inline-flex min-h-11 shrink-0 items-center justify-center rounded-t-none rounded-b-lg bg-[#1a2240] px-8 py-3.5 text-sm font-medium text-white hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1a2240] dark:bg-[#e8e4d9] dark:text-[#1a2240] dark:focus-visible:outline-[#e8e4d9]"
