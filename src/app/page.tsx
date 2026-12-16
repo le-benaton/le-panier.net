@@ -128,9 +128,11 @@ export default function Home() {
               <div>
                 <dt className="text-sm font-medium text-gray-500 dark:text-gray-400">営業時間</dt>
                 <dd className="mt-1">
-                  11時〜21時
+                  月・火・木・日 11:00〜21:00
                   <br />
-                  金・土のみ11時〜24時
+                  金・土 11:00〜24:00
+                  <br />
+                  水曜定休
                   <br />
                   モーニング 8:00〜11:00（不定期）
                 </dd>
@@ -194,3 +196,4 @@ export default function Home() {
     </>
   );
 }
+
